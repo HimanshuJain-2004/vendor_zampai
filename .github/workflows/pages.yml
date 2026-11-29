@@ -1,7 +1,8 @@
 name: Deploy demo to GitHub Pages
-# Enable GitHub Pages in repo Settings → Pages → Source: GitHub Actions
-# before this workflow will succeed. Until then it only runs on manual dispatch.
+# One-time setup: Settings → Pages → Source: GitHub Actions.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -9,7 +10,7 @@ permissions:
   pages: write
   id-token: write
 
-concurrency: { group: pages, cancel-in-progress: true }
+concurrency: { group: pages, cancel-in-progress: false }
 
 jobs:
   build:
@@ -19,16 +20,19 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build:demo -w @vo/web
-        env:
-          VITE_EMAILJS_SERVICE_ID: ${{ vars.EMAILJS_SERVICE_ID }}
-          VITE_EMAILJS_TEMPLATE_ID: ${{ vars.EMAILJS_TEMPLATE_ID }}
-          VITE_EMAILJS_PUBLIC_KEY: ${{ vars.EMAILJS_PUBLIC_KEY }}
+      - uses: actions/configure-pages@v5
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:demo
       - name: Assemble site
         run: |
           rm -rf _site && cp -r apps/web/dist-demo _site
           cp apps/web/public/favicon.svg _site/ 2>/dev/null || true
           touch _site/.nojekyll
+          test -s _site/index.html
+          test -s _site/ocr/worker.min.js
+          test -s _site/ocr/eng.traineddata.gz
+          test -n "$(find _site/ocr -name '*.wasm.js' -print -quit)"
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
 

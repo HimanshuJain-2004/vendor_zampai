@@ -19,6 +19,8 @@ services:
     env_file: .env
     environment:
       NODE_ENV: development # set to production once AUTH_MODE=jwt and SSO is wired
+      HOST: 0.0.0.0
+      DEV_SHOW_OTP: 'false' # use the API container's console mail output for this local stack
       DATABASE_URL: postgres://vo:vo@db:5432/vendor_onboarding
       WORKER_ENABLED: 'false'
       UPLOAD_DIR: /app/.data/uploads
@@ -32,6 +34,8 @@ services:
     env_file: .env
     environment:
       NODE_ENV: development
+      HOST: 0.0.0.0
+      DEV_SHOW_OTP: 'false'
       DATABASE_URL: postgres://vo:vo@db:5432/vendor_onboarding
       UPLOAD_DIR: /app/.data/uploads
     volumes: [uploads:/app/.data/uploads]

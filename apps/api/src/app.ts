@@ -1,5 +1,8 @@
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
+import fastifyStatic from '@fastify/static';
+import { stat } from 'node:fs/promises';
+import path from 'node:path';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import {
@@ -270,6 +273,19 @@ export async function buildApp(deps: AppDeps) {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'no-referrer');
   });
+
+  if (cfg.WEB_DIST_DIR) {
+    const root = path.resolve(cfg.WEB_DIST_DIR);
+    await stat(path.join(root, 'index.html')); // Fail at boot if the image omitted the frontend build.
+    await app.register(fastifyStatic, { root });
+    app.setNotFoundHandler((req, reply) => {
+      const pathname = req.url.split('?')[0]!;
+      // Only browser navigations receive the SPA shell. API/file errors stay 404s.
+      if (req.method === 'GET' && !pathname.startsWith('/api') && !path.extname(pathname) && req.headers.accept?.includes('text/html'))
+        return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
+      return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+    });
+  }
 
   if (cfg.WORKER_ENABLED) app.addHook('onReady', async () => worker.start());
   app.addHook('onClose', async () => worker.stop());

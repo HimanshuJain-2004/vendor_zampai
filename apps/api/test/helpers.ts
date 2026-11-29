@@ -21,7 +21,7 @@ export interface TestCtx {
   close(): Promise<void>;
 }
 
-export async function setup(): Promise<TestCtx> {
+export async function setup(overrides: Partial<NodeJS.ProcessEnv> = {}): Promise<TestCtx> {
   const uploadDir = await mkdtemp(path.join(tmpdir(), 'vo-uploads-'));
   const cfg = loadConfig({
     NODE_ENV: 'test',
@@ -29,6 +29,7 @@ export async function setup(): Promise<TestCtx> {
     WORKER_ENABLED: 'false',
     SAP_MAX_ATTEMPTS: '3',
     UPLOAD_DIR: uploadDir,
+    ...overrides,
   });
   const db = await createDb({ pgliteDir: 'memory://' });
   await migrate(db);

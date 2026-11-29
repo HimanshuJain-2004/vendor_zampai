@@ -1,36 +1,37 @@
-# Render Blueprint: real API (emails the sign-in code) + static web.
-# Fill the sync:false values in the Render dashboard. Do NOT set VITE_DEMO or DEV_SHOW_OTP.
+# Durable full-stack deployment. These are PAID resources; review Render pricing before creating.
+# One public origin serves the UI, API, and in-process worker. Uploads survive redeploys.
 databases:
   - name: vo-db
-    plan: free
+    plan: 0.1c-256mb
+    diskSizeGB: 5
+    postgresMajorVersion: "16"
+    ipAllowList: []
 services:
   - type: web
     name: vo-api
     runtime: docker
+    plan: 0.5c-512mb
     dockerfilePath: ./Dockerfile
-    dockerTarget: api
     healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    disk:
+      name: vendor-documents
+      mountPath: /app/.data
+      sizeGB: 1
     envVars:
       - { key: NODE_ENV, value: production }
+      - { key: HOST, value: 0.0.0.0 }
       - { key: AUTH_MODE, value: jwt }
       - { key: MAILER, value: smtp }
       - { key: DEV_SHOW_OTP, value: "false" }
+      - { key: WORKER_ENABLED, value: "true" }
+      - { key: UPLOAD_DIR, value: /app/.data/uploads }
       - { key: JWT_SECRET, generateValue: true }
       - { key: DATABASE_URL, fromDatabase: { name: vo-db, property: connectionString } }
-      - { key: CORS_ORIGIN, sync: false }   # your web URL, e.g. https://vo-web.onrender.com
       - { key: SMTP_HOST, sync: false }
       - { key: SMTP_PORT, value: "587" }
       - { key: SMTP_USER, sync: false }
       - { key: SMTP_PASS, sync: false }
       - { key: MAIL_FROM, sync: false }
-      - { key: N8N_WEBHOOK_URL, sync: false }     # optional: vendor lifecycle emails via n8n
-      - { key: N8N_ADMIN_EMAIL, sync: false }
-      - { key: N8N_WEBHOOK_SECRET, sync: false }
-  - type: web
-    name: vo-web
-    runtime: static
-    buildCommand: npm ci --workspaces --include-workspace-root && npm run build -w @vo/web
-    staticPublishPath: apps/web/dist
-    routes:
-      - { type: rewrite, source: /api/*, destination: https://vo-api.onrender.com/api/* }  # change if your API URL differs
-      - { type: rewrite, source: /*, destination: /index.html }
+# Optional N8N_* and SAP_* credentials can be added later in the dashboard.
+# Docker's final stage is fullstack. Do not set VITE_DEMO or enable DEV_SHOW_OTP here.

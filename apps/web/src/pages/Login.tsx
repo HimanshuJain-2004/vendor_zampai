@@ -134,7 +134,7 @@ function VendorSignIn() {
           )}
         </Field>
         <Button type="submit" variant="primary" size="lg" loading={busy} icon={<Mail className="size-[18px]" />}>
-          Email me a sign-in code
+          {IS_DEMO ? 'Get a demo sign-in code' : 'Email me a sign-in code'}
         </Button>
       </form>
     );
@@ -142,11 +142,11 @@ function VendorSignIn() {
   return (
     <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
       <p className="text-[14px] text-ink-2">
-        We sent a 6-digit code to <span className="font-medium text-ink">{email.trim()}</span>. It expires in 10 minutes.
+        {IS_DEMO ? 'Demo code for ' : 'We sent a 6-digit code to '}<span className="font-medium text-ink">{email.trim()}</span>. It expires in 10 minutes.
       </p>
       {devCode && (
         <p className="rounded-(--radius-control) bg-accent-soft px-3 py-2 text-[13px] text-accent">
-          Testing mode (DEV_SHOW_OTP is on): your code is{' '}
+          {IS_DEMO ? 'Demo only — no email is sent. Your code is ' : 'Local testing — your code is '}
           <b className="tabular font-semibold tracking-widest">{devCode}</b>
         </p>
       )}

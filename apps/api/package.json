@@ -11,12 +11,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/cli.ts migrate",
-    "db:seed": "tsx --env-file-if-exists=../../.env src/db/cli.ts seed"
+    "db:seed": "tsx --env-file-if-exists=../../.env src/db/cli.ts seed",
+    "staff:create": "tsx --env-file-if-exists=../../.env src/db/cli.ts staff"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.14",
     "@fastify/cors": "^11.4.0",
     "@fastify/multipart": "^10.1.7",
+    "@fastify/static": "^10.1.8",
     "@fastify/swagger": "^9.9.3",
     "@fastify/swagger-ui": "^6.1.2",
     "@vo/shared": "0.1.0",

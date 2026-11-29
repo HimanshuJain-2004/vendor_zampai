@@ -32,3 +32,8 @@ FROM nginx:1.27-alpine AS web
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=web-build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
+
+# One origin for UI + API + in-process worker; no hard-coded proxy hostname.
+FROM api AS fullstack
+ENV WEB_DIST_DIR=/app/apps/web/dist
+COPY --from=web-build /app/apps/web/dist /app/apps/web/dist

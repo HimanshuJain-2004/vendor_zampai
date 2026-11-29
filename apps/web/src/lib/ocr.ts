@@ -25,7 +25,7 @@ export interface ReadResult {
 let workerPromise: Promise<Worker> | null = null;
 function ocrWorker() {
   if (!workerPromise) {
-    const base = new URL('ocr/', document.baseURI).href;
+    const base = new URL(`${import.meta.env.BASE_URL}ocr/`, document.baseURI).href;
     workerPromise = createWorker('eng', 1, {
       workerPath: `${base}worker.min.js`,
       corePath: base,

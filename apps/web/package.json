@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
-    "build:demo": "node scripts/copy-ocr-assets.mjs && VITE_DEMO=1 vite build",
+    "build:demo": "node scripts/copy-ocr-assets.mjs && tsc -p tsconfig.json --noEmit && vite build --mode demo",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "predev": "node scripts/copy-ocr-assets.mjs",

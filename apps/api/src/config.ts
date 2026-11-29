@@ -17,6 +17,7 @@ const envSchema = z.object({
   PGLITE_DIR: z.string().default('./.data/pglite'),
 
   UPLOAD_DIR: z.string().default('./.data/uploads'),
+  WEB_DIST_DIR: z.string().default(''),
   MAX_UPLOAD_MB: z.coerce.number().positive().default(10),
 
   AUTH_MODE: z.enum(['dev', 'jwt']).default('dev'),
@@ -87,6 +88,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const cfg = parsed.data;
   if (cfg.NODE_ENV === 'production' && cfg.AUTH_MODE === 'dev')
     throw new Error('AUTH_MODE=dev is not allowed in production');
+  if (cfg.NODE_ENV === 'production' && !cfg.DATABASE_URL)
+    throw new Error('DATABASE_URL is required in production; embedded development storage is not a production database');
   if (cfg.NODE_ENV === 'production' && cfg.DEV_SHOW_OTP)
     throw new Error('DEV_SHOW_OTP must be false in production: sign-in codes may only be delivered by email');
   if (cfg.DEV_SHOW_OTP && !['127.0.0.1', 'localhost', '::1'].includes(cfg.HOST))
