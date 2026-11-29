@@ -1,6 +1,7 @@
 name: Deploy demo to GitHub Pages
+# Enable GitHub Pages in repo Settings → Pages → Source: GitHub Actions
+# before this workflow will succeed. Until then it only runs on manual dispatch.
 on:
-  push: { branches: [main] }
   workflow_dispatch:
 
 permissions:
